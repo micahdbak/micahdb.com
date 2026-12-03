@@ -287,24 +287,53 @@ You can try encoding various sentences with <a href="https://tiktokenizer.vercel
 </p>
 
 </section>
-
 <section>
+
 <h2>Attention</h2>
-</section>
 
+<p>TODO</p>
+
+<!--
+<p>
+A great companion resource is 3Blue1Brown's Deep Learning Chapters
+<a href="https://youtu.be/wjZofJX0v4M">5</a>,
+<a href="https://youtu.be/eMlx5fFNoYc">6</a>, and
+<a href="https://youtu.be/9-Jl0dxWQs8">7</a>.
+Much of what I'm describing here is from my own knowledge plus a refresher through watching these videos.
+But, I will try to distill the key details, and provide my own insights on top.
+</p>
+-->
+
+</section>
 <section>
+
 <h2>The Transformer</h2>
-</section>
 
+<p>TODO</p>
+
+</section>
 <section>
 
-<h2>GPT-1</h2>
+<h2>Building ToyGPT</h2>
+
+<p>TODO</p>
+
+<!--
+<p>
+Now, we have all the pieces to build a toy GPT.
+Let's figure out how we put this puzzle together.
+</p>
 
 <p>
-A great example that brings this all together is GPT-1 and its corresponding
-paper released by OpenAI in 2018.
-Here's an excerpt describing the model specifications, bringing together
-everything we covered:
+To start, attention works with vectors, where the meaning of a given input is through its position in a high-dimensional vector space.
+Text does not work in vectors: it works with bytes, and each byte does not hold much meaning.
+Luckily, byte-pair encoding allows us to simultaneously compress text and "chunk" it into meaningful parts.
+So, before passing input to the ToyGPT model, we should encode the context using a trained BPE model.
+</p>
+
+<p>
+Thus, our first component in GPT must convert from text to vectors.
+Let's have the vectors be learned, and construct an embedding matrix, where every column is a vector in the embedding space.
 </p>
 
 <figure>
@@ -333,17 +362,23 @@ Radford et al.,
 Language Understanding by Generative Pre-Training</a></cite>, 2018
 </figcaption>
 </figure>
+-->
 
 </section>
-
 <section>
+
 <h2>Why It Works</h2>
-</section>
 
+<p>TODO</p>
+
+</section>
 <section>
-<h2>Exponential Growth</h2>
-</section>
 
+<h2>Exponential Growth</h2>
+
+<p>TODO</p>
+
+</section>
 </article>
 </main>
 </body>
