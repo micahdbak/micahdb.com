@@ -25,8 +25,11 @@ if (window.location.pathname === "/cp437.html") {
 			case "/tscon.html":
 				tscon_page();
 				break;
-			default:
+			case "/":
+			case "/index.html":
 				main();
+				break;
+			default:
 				break;
 		}
 	} catch (err) {

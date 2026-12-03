@@ -1,0 +1,46 @@
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("/fonts/JetBrainsMono-Regular.ttf") format("truetype");
+	font-weight: normal;
+	font-style: normal;
+	font-display: block;
+}
+
+body {
+	background-color: var(--bg);
+	color: var(--fg);
+}
+
+main {
+	max-width: 768px;
+	margin: auto;
+	padding: 8px;
+}
+
+hr {
+	border: none;
+	height: 1px;
+	background-color: var(--bright-black);
+}
+
+a {
+	color: var(--blue);
+}
+
+img, svg {
+	display: block;
+	max-width: 100%;
+}
+
+pre {
+	font-family: "JetBrains Mono";
+	font-size: var(--cell-size);
+	line-height: var(--cell-height);
+	color: var(--bright-blue);
+}
+
+code {
+	font-family: "JetBrains Mono";
+	font-size: var(--cell-size);
+	color: var(--blue);
+}

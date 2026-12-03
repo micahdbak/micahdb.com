@@ -6,9 +6,9 @@
   "scripts": {
     "lint": "oxlint src scripts --import-plugin --promise-plugin --node-plugin",
     "typecheck": "tsc --noEmit",
-    "build:public": "mkdir -p build && cp -r ./public/* ./build && bun run scripts/css.ts && bun run scripts/icons.ts",
+    "build:public": "bun run scripts/build-public.ts",
     "build": "rm -rf build && bun run typecheck && bun run build:public && bun build ./src/index.ts --minify --outdir ./build",
-    "dev": "bun run build:public && bun build ./src/index.ts --outdir ./build --watch",
+    "dev": "bun run scripts/dev.ts",
     "deploy": "bun run build && gh-pages -d build"
   },
   "dependencies": {
