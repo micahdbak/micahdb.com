@@ -35,7 +35,7 @@
 <header>
 <hr />
 <h1>LLMs, Distilled</h1>
-<p><time datetime="2026-12-02">2 December 2026</time></p>
+<p><time datetime="2026-12-09">9 December 2026</time></p>
 <hr />
 </header>
 
@@ -48,14 +48,14 @@ Banff National Park, AB, Canada
 </figure>
 
 <p>
-Every day now, everything changes: there's a new architecture, a new proof, or a new job that is "solved" by generative AI.
+Every day now, everything changes: there's a new architecture, a new proof, or a new job that is &ldquo;solved&rdquo; by generative AI.
 It is easy to get lost in the sauce, unless you have *some* understanding of these systems and how they work.
 With some understanding, it's easier to distinguish the signal from the noise, hype from progress, and take control of your emotions.
-I've also found it helps figure out what it means to be a "human" in this brave new world of humans and agents working together.
+I've also found it helps figure out what it means to be a &ldquo;human&rdquo; in this brave new world of humans and agents working together.
 </p>
 
 <p>
-This article aims to be a beginner's guide to LLMs and how they function architecturally.
+This article aims to be a beginner's guide to large language models (LLMs) and how they function architecturally.
 It is intentionally high-level, so if you want to try implementing anything, refer to the relevant architectural deep-dives in papers or Wikipedia.
 Thus, several concepts are intentionally simplified, or brushed over.
 It is the wider strokes that should give you enough information to follow research.
@@ -67,223 +67,244 @@ In particular, Andrej Karpathy's YouTube series about building GPT, and 3Blue1Br
 I highly recommend watching these videos for more in-depth details about the various concepts; they are excellent.
 </p>
 
+<p>
+I would recommend getting up to speed on the following topics, which are generally taught by undergraduate AI syllabi:
+linear algebra and calculus (vectors, matrices, partial differentiation),
+neural networks (feed-forward networks, activation functions, linearity), and
+training (loss, stochastic gradient descent, backpropagation).
+Having a solid understanding of these topics helps understand the environment LLMs were developed within, and why things are done the way they are.
+</p>
+
 <section>
 
-<h2>Prerequisites</h2>
+<h2>Tokens</h2>
 
 <p>
-I am going to assume you're familiar with a few things.
-From my experience, most of these prerequisites are taught by an "Artificial Intelligence 2" undergraduate course, but I'm sure self-study of materials online could bring you up to speed.
-I will, however, briefly discuss each concept here (except the necessary linear algebra).
-</p>
-
-<h3>Feed-Forward Networks</h3>
-
-<p>
-A Feed-Forward Network (FFN) is a type of neural network.
-It is composed of an input layer, hidden layers, and an output layer.
-Each layer contains a number of nodes, where each is "activated" by the activations of the nodes preceding it multiplied by learned weights.
-Each layer pair where one follows the other forms a complete bipartite graph with respect to the edges between nodes.
-Weights are associated with each of these edges.
-</p>
-
-<figure>
-<svg
-viewBox="0 0 640 320"
-role="img"
-aria-label="A three-layer feed-forward network."
->
-  <g stroke="var(--bright-black)" stroke-width="1" stroke-opacity="0.7">
-    <line x1="88" y1="64" x2="320" y2="64" />
-    <line x1="88" y1="64" x2="320" y2="192" />
-    <line x1="88" y1="64" x2="320" y2="256" />
-    <line x1="88" y1="160" x2="320" y2="64" />
-    <line x1="88" y1="160" x2="320" y2="192" />
-    <line x1="88" y1="160" x2="320" y2="256" />
-    <line x1="88" y1="256" x2="320" y2="64" />
-    <line x1="88" y1="256" x2="320" y2="192" />
-    <line x1="88" y1="256" x2="320" y2="256" />
-  </g>
-  <g stroke="var(--white)" stroke-width="2">
-    <line x1="88" y1="64" x2="320" y2="128" />
-    <line x1="88" y1="160" x2="320" y2="128" />
-    <line x1="88" y1="256" x2="320" y2="128" />
-  </g>
-  <g stroke="var(--bright-black)" stroke-width="1" stroke-opacity="0.7">
-    <line x1="320" y1="64" x2="552" y2="64" />
-    <line x1="320" y1="64" x2="552" y2="160" />
-    <line x1="320" y1="64" x2="552" y2="256" />
-    <line x1="320" y1="128" x2="552" y2="64" />
-    <line x1="320" y1="128" x2="552" y2="160" />
-    <line x1="320" y1="128" x2="552" y2="256" />
-    <line x1="320" y1="192" x2="552" y2="64" />
-    <line x1="320" y1="192" x2="552" y2="160" />
-    <line x1="320" y1="192" x2="552" y2="256" />
-    <line x1="320" y1="256" x2="552" y2="64" />
-    <line x1="320" y1="256" x2="552" y2="160" />
-    <line x1="320" y1="256" x2="552" y2="256" />
-  </g>
-  <g fill="var(--blue)">
-    <circle cx="88" cy="64" r="10" fill="var(--white)" />
-    <circle cx="88" cy="160" r="10" fill="var(--white)" />
-    <circle cx="88" cy="256" r="10" fill="var(--white)" />
-    <circle cx="320" cy="64" r="10" />
-    <circle cx="320" cy="192" r="10" />
-    <circle cx="320" cy="256" r="10" />
-    <circle cx="552" cy="64" r="10" />
-    <circle cx="552" cy="160" r="10" />
-    <circle cx="552" cy="256" r="10" />
-    <circle cx="320" cy="128" r="10" fill="var(--white)" />
-  </g>
-</svg>
-
-<figcaption>
-A three-layer FFN, where the input layer has 3 nodes, the hidden layer has 4, and the output layer has 3.
-A node in the hidden layer is highlighted, with incoming edges and corresponding nodes from the input layer highlighted as well.
-</figcaption>
-</figure>
-
-<p>
-It is helpful to imagine each edge as "flowing" from the left to the right.
-To get the activation of a node in the hidden layer, you sum up the activations of all nodes in the input layer, multiplied by the weight of the edge flowing from the input node to the hidden node.
-This sum, call it z, is then passed into an activation function.
-</p>
-
-<h3>Activation Functions</h3>
-
-<p>
-An activation function is something that takes the linear input of multiplied activation and weight terms, and introduces *non-linearity* into the result.
-Without an activation function, you could "collapse" all hidden layers into a single set of edge weights between the input and output layers.
-The result would be a learned linear relation from input to output, which isn't that useful.
+LLMs injest and generate &ldquo;tokens&rdquo;.
+One such token is <code>sandwich</code>, which is composed of eight characters.
+Each character on its own doesn't mean that much; <code>s</code> is just a letter in the English alphabet.
+But if you put these eight characters together in this specific order, the token <code>sandwich</code> has a lot of meaning.
 </p>
 
 <p>
-Non-linearity in an FFN is the whole point.
-Edge weights can be learned such that the FFN can model complex, higher dimensional relationships between the inputs and outputs.
-This will be important for LLMs: the learned weights in the FFN layers of an LLM are estimated to store the bulk of concept relationships, factual information, etc.
+Maybe the <code>sandwich</code> in question is a BLT;
+maybe it's made with rye bread;
+maybe it's moldy and nasty;
+maybe it's a knuckle sandwich, which isn't even edible.
+These maybes will be important later, particularly for attention.
+But for now, its important to notice that a token is more useful as a unit of meaning than a character is.
 </p>
 
 <p>
-Some examples of activation functions are ReLU and GELU.
-What sets them apart is their slope.
-During training via backpropagation, an activation function needs to be (mostly) differentiable.
-The gradient has no other way back through a neuron than its slope.
+If you think about it, humans process language as a sequence of tokens too.
+As you're reading this, I doubt you're looking at every character, one by one.
+You're probably recognizing the shapes and sequences of characters that correlate to a concept stored in your brain.
+LLMs work just the same: they read concepts, not characters; tokens, not bytes.
 </p>
 
 <p>
-For ReLU, the slope is 1 when a neuron's activation is positive, and 0 otherwise.
-To grossly simplify, GELU is a smooth ReLU, and is differentiable everywhere, even at 0.
-These slopes act as "gates", deciding how much gradient each neuron, and subsequently each weight, receives on a training example.
-A slope of zero starves that path of updates entirely.
-</p>
-
-<h3>Training</h3>
-
-<figure>
-<img style="width: 256px;" src="/images/cmon.webp" alt="C'mon, do something." />
-<figcaption>Designing the model is barely half the problem.</figcaption>
-</figure>
-
-<p>
-So now you've got a model.
-But as of right now, it's just a pile of numbers and a mechanism for data to flow.
-Let's say we have an example input-output pair that we want the model to learn from.
-For illustrative purposes, let the input be an image of a hand-drawn digit as a vector of pixels, and the output a vector of probabilities per digit.
-In this example, the correct digit has probability 1, and the incorrect digits have probability 0.
+But text is stored as bytes on computers.
+So, we need a deterministic algorithm to convert text to tokens, and tokens to text.
+One popular algorithm for this is byte-pair encoding (BPE).
+BPE was developed in the 90s as a lossless text compression algorithm, but it is also good at converting text into meaningful tokens.
 </p>
 
 <p>
-Given this one example, we could naively set all of the weights so that the neural network yields the correct output.
-But if we try with another pair, it's unlikely it will get it right for that one as well.
+BPE works by building a dictionary of tokens from a training corpus of text.
+To build the dictionary, it starts with 256 tokens for every byte from 0 to 255.
+The training corpus is then encoded using these tokens: each byte treated as a token.
+Then, perform a number of passes over the corpus, where each pass you merge the most common pair of tokens into a new token, which is then added to the dictionary.
+Every time a common pair is merged, this merge is kept track of, in the order that they were performed.
 </p>
 
 <p>
-A better solution: get a ton of input-output examples, and for each one, we compute the loss of the model with its current weights.
-The loss should be defined as "how wrong" the model is, with respect to the correct answer.
-Given the loss of the model on a given example, we can use the power of math to push and prod the weights *towards* the correct answer.
-</p>
-
-<h3>Backpropagation</h3>
-
-<p>
-Given this set of input-output examples, we can perform stochastic gradient descent:
-take an example [or batch thereof] from a wider training set, and calculate the loss and direction towards less loss (the gradient) with respect to a model's weights.
-Stochastic refers to randomly selecting the batch of examples from a wider training set, as opposed to computing the loss over all examples cumulatively.
+After a number of passes, the corpus is sufficiently compressed into a sequence of tokens, with each unique token stored in its dictionary.
+To encode new text, BPE iterates over the merges it performed on the training corpus, and applies the same merges onto the new text.
+After all merges are performed, the new text is encoded with the same dictionary of tokens as the training corpus.
 </p>
 
 <p>
-Using the computed gradient, we "descend" the model weights towards less loss over a large number of these batches.
-Backpropagation is an efficient algorithm which computes the gradient of the loss function with respect to the layer weights.
-Thus, to train a model, we execute stochastic gradient descent using backpropagation over a training set.
-</p>
-
-<h3>Byte-Pair Encoding</h3>
-
-<p>
-The previous topics all naturally followed one another, so byte-pair encoding (BPE) might feel like a step aside.
-However, it is vital to how LLMs work, and in particular, why they use tokens and how they process text.
-</p>
-
-<p>
-BPE was originally developed as a lossless text compression algorithm.
-It learns a dictionary of tokens according to the following "training" algorithm, on an initial corpus of text:
+Some pseudocode for BPE (<code>tok</code> means token):
 </p>
 
 <pre>
-class BPE
-  def initialize
-    @dictionary = []
-    @merges = []
+# NOTE: two Tokens are equal if their
+# underlying byte arrays are equal
+class Token:
+  def initialize(byte_array):
+    self.byte_array <- byte_array
 
-    # populate the dictionary with all bytes
-    256.times do |b|
-      @dictionary.push(b)
-    end
-  end
 
-  def train(corpus, merge_count = 1)
-    merge_count.times do
-      # count how often each token pair appears in corpus
-      # extract the maximally occurring token pair [t1, t2],
-      #   breaking ties according to which comes first
-      # if max count is > 1:
-      #   add token t3 = [t1, t2] to @dictionary
-      #   merge all [t1, t2] in corpus to t3
-      #   @merges.push([[t1, t2], t3])
-      # otherwise:
-      #   return
-    end
-  end
+class Merge:
+  def initialize([first_tok, second_tok], merged_tok)
+    self.pair <- [first_tok, second_tok]
+    self.merged_tok <- merged_tok
 
-  def encode(text)
-    @merges.each do |((t1, t2), t3)|
-      # merge all [t1, t2] in text to t3
-    end
-    # return text, merged where possible
-  end
-end
+
+class BytePairEncoding:
+  def initialize:
+    self.dictionary <- Set of Tokens
+    self.merges     <- Array of Merges
+
+    # populate dictionary with tokens for bytes
+    for byte in [0, 255]:
+      byte_array <- [byte]
+      tok        <- Token(byte_array)
+
+      self.dictionary.add(tok)
+
+
+  def train(corpus_bytes, merge_count):
+    corpus <- Array of Tokens
+
+    # tokenize the corpus with tokens for bytes
+    for byte in corpus_bytes:
+      byte_array <- [byte]
+      tok        <- Token(byte_array)
+
+      corpus.push(tok)
+
+    merge_count times:
+      mc_pair <- most common pair of tokens in corpus,
+                 breaking ties with a consistent rule,
+	         e.g., whichever pair occurs first
+
+      if no mc_pair exists:
+	# corpus has been compressed to a single token
+        break
+
+      count <- number of occurrences of mc_pair in corpus
+
+      if count is 1:
+	# corpus has no pairs that occur more than once
+        break
+
+      [first_tok, second_tok] <- mc_pair
+
+      byte_array <- [
+        ..first_tok.byte_array,
+	..second_tok.byte_array
+      ]
+
+      new_tok <- Token(byte_array)
+      self.dictionary.add(new_tok)
+
+      merge <- Merge([first_tok, second_tok], new_tok)
+      self.merges.push(merge)
+
+      in corpus, replace every occurrence of
+        [first_tok, second_tok] with new_tok
+
+    # self.dictionary contains all tokens;
+    # self.merges contains the encoding order
+
+
+  def encode(text_bytes):
+    tokenized_text <- Array of Tokens
+
+    # tokenize the text with tokens for bytes
+    for byte in text_bytes:
+      byte_array <- [byte]
+      tok        <- Token(byte_array)
+
+      tokenized_text.push(tok)
+
+    for merge in self.merges:
+      [first_tok, second_tok] <- merge.pair
+      merged_tok              <- merge.merged_tok
+
+      in tokenized_text, replace every occurrence of
+        [first_tok, second_tok] with merged_tok
+
+    return tokenized_text
+
+
+  def decode(tokenized_text):
+    text_bytes <- Array of Bytes
+
+    for tok in tokenized_text:
+      text_bytes.push(..tok.byte_array)
+
+    return text_bytes
+</pre>
+
+<p>For example:</p>
+
+<pre>
+corpus <- "abcabcab"
+bpe    <- BytePairEncoding(corpus, 2)
+
+for merge in bpe.merges:
+  [first_tok, second_tok] <- merge.pair
+  merged_tok              <- merge.merged_tok
+
+  print("Merged {first_tok} and {second_tok} with {merged_tok}")
+</pre>
+
+<p>Would yield:</p>
+
+<pre>
+Merged "a" and "b" with "ab"
+Merged "ab" and "c" with "abc"
+</pre>
+
+<p>And:</p>
+
+<pre>
+tokenized_text <- bpe.encode(corpus)
+print(tokenized_text)
+print(bpe.decode(tokenized_text))
+</pre>
+
+<p>Would yield:</p>
+
+<pre>
+["abc", "abc", "ab"]
+"abcabcab"
 </pre>
 
 <p>
-Now, if you use your imagination and extrapolate how the above class's train method works on a given corpus, you can see that repetitive clusters get merged together.
-For example, given <code>corpus = abcabcab</code> with <code>merge_count = 3</code>:
+In reality, BPE would be trained with a very large corpus of text, e.g., a portion of the Internet, with a large number of merges.
+This yields a useful dictionary of common words, parts of words, and character sequences (e.g., for code).
+You can try encoding text with modern tokenizers at <a href="https://tiktokenizer.vercel.app/">tiktokenizer.vercel.app</a>.
 </p>
 
-<ul>
-<li>Merge 1: <code>t3 = [a, b]</code> (count 3), after merge: <code>corpus = [t3, c, t3, c, t3]</code></li>
-<li>Merge 2: <code>t4 = [t3, c]</code> (count 2), after merge: <code>corpus = [t4, t4, t3]</code></li>
-<li>Merge 3: nothing to merge; all pairs appear once; stop early.</li>
-</ul>
+</section>
+<section>
+
+<h2>Vector Space</h2>
 
 <p>
-Resulting in the corpus being encoded as <code>[t4, t4, t3]</code>, where <code>t4 = abc, t3 = ab</code>.
+As is, tokens are just unique symbols corresponding to a sequence of bytes.
+For these tokens to have meaning, LLMs learn vector representations for every token in their dictionary.
+These vector representations are stored in the embedding matrix of an LLM, and it is a learned matrix.
+The embedding matrix stores a column vector for each token in the LLMs dictionary; each column in the matrix corresponds to a given token.
+These vectors are high-dimensional, and are a sort of black box with regards to how they work and what kinds of meaning they represent.
 </p>
 
 <p>
-Training over a large amount of human-generated text, however, results in valuable compressions of language.
-For English text, it is often entire words that are compressed to tokens.
-Occasionally, you might see longer words broken down into a few tokens.
-You can try encoding various sentences with <a href="https://tiktokenizer.vercel.app/">tiktokenizer.vercel.app</a>, to see this in action.
+However, inspecting these vector representations and performing certain operations gives us some insight into how they work and how they are used.
+As they are high-dimensional, there is an insanely large number of distinct directions in this vector space.
+It is seen that so many linguistic relationships are learned as directions in this space.
+Often, tokens are a composition of these learned directions.
+</p>
+
+<p>
+A famous example of this is the vector representations for the tokens <code>man</code>, <code>woman</code>, and <code>king</code>;
+let these be <i>v</i><sub>man</sub>, <i>v</i><sub>woman</sub>, and <i>v</i><sub>king</sub>, respectively.
+Let <i>w</i> &equals; <i>v</i><sub>king</sub> &minus; <i>v</i><sub>man</sub> &plus; <i>v</i><sub>woman</sub>.
+What might <i>w</i> represent?
+Well, if we assume each of these vectors represent directions corresponding to their meaning, then
+<i>v</i><sub>king</sub> &minus; <i>v</i><sub>man</sub> must be some agender representation of crown royalty.
+Adding <i>v</i><sub>woman</sub> must be some sort of crown royal woman; e.g., a queen.
+Interesetingly, <i>w</i> ends up being very, very close to the vector representation for the token <code>queen</code>:
+<i>w</i> &approx; <i>v</i><sub>queen</sub>.
+</p>
+
+<p>
+This is a very low-level example, as the complexity of this vector space is hard to grasp.
+But the key insight is that tokens and their relationships are stored in this vector space, and is learned through training.
+The vector space is where meaning is stored mathematically, and is how LLMs are able to understand the meaning of words.
 </p>
 
 </section>
@@ -293,88 +314,31 @@ You can try encoding various sentences with <a href="https://tiktokenizer.vercel
 
 <p>TODO</p>
 
-<!--
-<p>
-A great companion resource is 3Blue1Brown's Deep Learning Chapters
-<a href="https://youtu.be/wjZofJX0v4M">5</a>,
-<a href="https://youtu.be/eMlx5fFNoYc">6</a>, and
-<a href="https://youtu.be/9-Jl0dxWQs8">7</a>.
-Much of what I'm describing here is from my own knowledge plus a refresher through watching these videos.
-But, I will try to distill the key details, and provide my own insights on top.
-</p>
--->
-
 </section>
 <section>
 
-<h2>The Transformer</h2>
+<h2>LLMs</h2>
 
 <p>TODO</p>
 
 </section>
 <section>
 
-<h2>Building ToyGPT</h2>
-
-<p>TODO</p>
-
-<!--
-<p>
-Now, we have all the pieces to build a toy GPT.
-Let's figure out how we put this puzzle together.
-</p>
-
-<p>
-To start, attention works with vectors, where the meaning of a given input is through its position in a high-dimensional vector space.
-Text does not work in vectors: it works with bytes, and each byte does not hold much meaning.
-Luckily, byte-pair encoding allows us to simultaneously compress text and "chunk" it into meaningful parts.
-So, before passing input to the ToyGPT model, we should encode the context using a trained BPE model.
-</p>
-
-<p>
-Thus, our first component in GPT must convert from text to vectors.
-Let's have the vectors be learned, and construct an embedding matrix, where every column is a vector in the embedding space.
-</p>
-
-<figure>
-<blockquote cite="https://openai.com/index/language-unsupervised/">
-<p>
-&hellip;
-Our model largely follows the original transformer work
-(<cite><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></cite>).
-We trained a 12-layer decoder-only transformer with masked self-attention heads
-(768 dimensional states and 12 attention heads).
-For the position-wise feed-forward networks, we used 3072 dimensional inner
-states.
-We used the <cite><a href="https://arxiv.org/abs/1412.6980">Adam</a></cite>
-optimization scheme
-&hellip;
-We used a bytepair encoding (BPE) vocabulary with 40,000 merges and residual,
-embedding, and attention dropouts with a rate of 0.1 for regularization.
-&hellip;
-For the activation function, we used the Gaussian Error Linear Unit (GELU).
-&hellip;
-</p>
-</blockquote>
-<figcaption>
-Radford et al.,
-<cite><a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf">Improving
-Language Understanding by Generative Pre-Training</a></cite>, 2018
-</figcaption>
-</figure>
--->
-
-</section>
-<section>
-
-<h2>Why It Works</h2>
+<h2>Pre-Training</h2>
 
 <p>TODO</p>
 
 </section>
 <section>
 
-<h2>Exponential Growth</h2>
+<h2>Post-Training</h2>
+
+<p>TODO</p>
+
+</section>
+<section>
+
+<h2>Conclusion</h2>
 
 <p>TODO</p>
 
