@@ -128,25 +128,28 @@ Some pseudocode for BPE (<code>tok</code> means token):
 </p>
 
 <pre>
-# NOTE: two Tokens are equal if their
-# underlying byte arrays are equal
+<i># A token represents a byte array</i>
 class Token:
   def initialize(byte_array):
     self.byte_array <- byte_array
 
 
+<i># A merge stores the token pair and merged token</i>
 class Merge:
   def initialize([first_tok, second_tok], merged_tok)
-    self.pair <- [first_tok, second_tok]
+    self.pair       <- [first_tok, second_tok]
     self.merged_tok <- merged_tok
 
 
+<i># A Byte-Pair Encoding; stores a dictionary and</i>
+<i># merges after train is called, and uses merges</i>
+<i># to encode text and decode tokens</i>
 class BytePairEncoding:
   def initialize:
     self.dictionary <- Set of Tokens
     self.merges     <- Array of Merges
 
-    # populate dictionary with tokens for bytes
+    <i># populate dictionary with tokens for bytes</i>
     for byte in [0, 255]:
       byte_array <- [byte]
       tok        <- Token(byte_array)
@@ -157,7 +160,7 @@ class BytePairEncoding:
   def train(corpus_bytes, merge_count):
     corpus <- Array of Tokens
 
-    # tokenize the corpus with tokens for bytes
+    <i># tokenize the corpus with tokens for bytes</i>
     for byte in corpus_bytes:
       byte_array <- [byte]
       tok        <- Token(byte_array)
@@ -170,13 +173,13 @@ class BytePairEncoding:
 	         e.g., whichever pair occurs first
 
       if no mc_pair exists:
-	# corpus has been compressed to a single token
+	<i># corpus has been compressed to a single token</i>
         break
 
       count <- number of occurrences of mc_pair in corpus
 
       if count is 1:
-	# corpus has no pairs that occur more than once
+	<i># corpus has no pairs that occur more than once</i>
         break
 
       [first_tok, second_tok] <- mc_pair
@@ -195,14 +198,14 @@ class BytePairEncoding:
       in corpus, replace every occurrence of
         [first_tok, second_tok] with new_tok
 
-    # self.dictionary contains all tokens;
-    # self.merges contains the encoding order
+    <i># self.dictionary contains all tokens;</i>
+    <i># self.merges contains the encoding order</i>
 
 
   def encode(text_bytes):
     tokenized_text <- Array of Tokens
 
-    # tokenize the text with tokens for bytes
+    <i># tokenize the text with tokens for bytes</i>
     for byte in text_bytes:
       byte_array <- [byte]
       tok        <- Token(byte_array)

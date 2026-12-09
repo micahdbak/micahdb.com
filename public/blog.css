@@ -39,6 +39,10 @@ pre {
 	color: var(--bright-blue);
 }
 
+pre i {
+	color: var(--bright-black);
+}
+
 code {
 	font-family: "JetBrains Mono";
 	font-size: var(--cell-size);
